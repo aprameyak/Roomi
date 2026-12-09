@@ -1,6 +1,21 @@
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:5001/hackru/us-central1';
 
 export const apiService = {
+  async getUser(userId: string) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/getUser?userId=${encodeURIComponent(userId)}`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching user:', error);
+      throw error;
+    }
+  },
+
   async createUser(userId: string, userData: any) {
     try {
       const response = await fetch(`${API_BASE_URL}/createUser`, {

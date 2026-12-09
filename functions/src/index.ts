@@ -27,6 +27,28 @@ export const createUser = functions.https.onRequest(async (req, res) => {
   }
 });
 
+export const getUser = functions.https.onRequest(async (req, res) => {
+  if (req.method !== 'GET') {
+    res.status(405).send('Method Not Allowed');
+    return;
+  }
+  try {
+    const userId = String(req.query.userId ?? '');
+    if (!userId) {
+      res.status(400).json({ error: 'userId query parameter required' });
+      return;
+    }
+    const snap = await db.collection('users').doc(userId).get();
+    if (!snap.exists) {
+      res.status(404).json({ error: 'user not found' });
+      return;
+    }
+    res.status(200).json(snap.data());
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message });
+  }
+});
+
 export const listRooms = functions.https.onRequest(async (_req, res) => {
   try {
     const snapshot = await db.collection('rooms').limit(50).get();
