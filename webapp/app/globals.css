@@ -90,3 +90,20 @@ footer {
 ul + p {
   margin-top: 1rem;
 }
+
+a.support-email {
+  color: #2f74c8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a.support-email:hover {
+  color: #1d5bb0;
+  text-decoration-thickness: 2px;
+}
+
+a.support-email:focus-visible {
+  outline: 2px solid #2f74c8;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
