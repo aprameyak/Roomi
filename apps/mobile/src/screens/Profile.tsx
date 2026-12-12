@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, Alert } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput, Alert, ActivityIndicator } from 'react-native';
 import { colors } from '../theme/colors';
 import { fonts, fontSizes } from '../theme/typography';
 import { apiService } from '../services/api';
@@ -44,8 +44,31 @@ export function ProfileScreen() {
   });
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadingProfile, setLoadingProfile] = useState(true);
   const [showVoiceInput, setShowVoiceInput] = useState(false);
   const [extractedPreferences, setExtractedPreferences] = useState<any>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadProfile = async () => {
+      try {
+        const data = await apiService.getUser('current-user');
+        if (active && data && typeof data === 'object') {
+          setProfile(prev => ({ ...prev, ...data }));
+        }
+      } catch (error) {
+        console.error('Error loading profile:', error);
+      } finally {
+        if (active) {
+          setLoadingProfile(false);
+        }
+      }
+    };
+    loadProfile();
+    return () => {
+      active = false;
+    };
+  }, []);
 
 
   const saveProfile = async () => {
@@ -112,6 +135,15 @@ export function ProfileScreen() {
       </View>
     );
   };
+
+  if (loadingProfile) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.brandBlue} />
+        <Text style={styles.loadingText}>Loading your profile...</Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView style={styles.container}>
@@ -240,6 +272,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
+  },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.white,
+    gap: 12,
+  },
+  loadingText: {
+    fontSize: fontSizes.body,
+    fontFamily: fonts.body,
+    color: colors.gray800,
   },
   header: {
     flexDirection: 'row',
