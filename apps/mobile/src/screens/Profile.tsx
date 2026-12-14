@@ -138,9 +138,14 @@ export function ProfileScreen() {
 
   if (loadingProfile) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={styles.loadingContainer} accessibilityRole="progressbar" accessibilityLabel="Loading your profile">
         <ActivityIndicator size="large" color={colors.brandBlue} />
         <Text style={styles.loadingText}>Loading your profile...</Text>
+        <View style={styles.loadingPlaceholder}>
+          <View style={styles.loadingAvatar} />
+          <View style={styles.loadingLine} />
+          <View style={[styles.loadingLine, styles.loadingLineShort]} />
+        </View>
       </View>
     );
   }
@@ -284,6 +289,27 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.body,
     fontFamily: fonts.body,
     color: colors.gray800,
+  },
+  loadingPlaceholder: {
+    width: '70%',
+    alignItems: 'center',
+    marginTop: 8,
+    gap: 10,
+  },
+  loadingAvatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: colors.brandBlue50,
+  },
+  loadingLine: {
+    width: '100%',
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: colors.gray100,
+  },
+  loadingLineShort: {
+    width: '60%',
   },
   header: {
     flexDirection: 'row',
