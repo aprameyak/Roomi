@@ -15,12 +15,21 @@ export const createUser = functions.https.onRequest(async (req, res) => {
     return;
   }
   try {
-    const { userId, profile } = req.body;
-    if (!userId || !profile) {
-      res.status(400).json({ error: 'userId and profile required' });
+    const body = req.body ?? {};
+    const { userId, profile } = body;
+    if (typeof userId !== 'string' || userId.trim() === '') {
+      res.status(400).json({ error: 'userId is required', field: 'userId' });
       return;
     }
-    await db.collection('users').doc(userId).set(profile, { merge: true });
+    if (profile === undefined || profile === null) {
+      res.status(400).json({ error: 'profile is required', field: 'profile' });
+      return;
+    }
+    if (typeof profile !== 'object' || Array.isArray(profile)) {
+      res.status(400).json({ error: 'profile must be an object', field: 'profile' });
+      return;
+    }
+    await db.collection('users').doc(userId.trim()).set(profile, { merge: true });
     res.status(201).json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: (err as Error).message });
