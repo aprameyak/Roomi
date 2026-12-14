@@ -92,9 +92,14 @@ ul + p {
 }
 
 a.support-email {
-  color: #2f74c8;
+  color: #1d5bb0;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+a.support-email:active {
+  color: #164a8f;
 }
 
 a.support-email:hover {
